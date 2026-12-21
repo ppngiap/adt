@@ -1,12 +1,15 @@
-# Builds and tests every C ADT on Linux, macOS and Windows.
+# Builds and tests every C and C++ ADT on Linux, macOS and Windows.
 #
 # Each ADT's test program exits non-zero if any test fails, so a stub that
 # is not implemented yet shows as a failed check. That is expected: the
 # check turns green once the implementation passes its tests.
 #
+# Every step after the first runs even if an earlier one failed
+# (`!cancelled()`), so the C and C++ results always both show.
+#
 # Runs on every push and pull request, and by hand from the Actions tab.
 
-name: C tests
+name: Tests
 
 on:
   push:
@@ -24,25 +27,35 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10           # a buggy implementation can loop forever
+    timeout-minutes: 20           # a buggy implementation can loop forever
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build and test
+      - name: C - build and test
         run: make -C c -k test
 
-      - name: Build and test with sanitizers
-        # Linux only: LeakSanitizer finds leaks there, and not on macOS.
-        # Runs even if the plain build failed, so both results show.
+      - name: C++ - build and test
+        if: ${{ !cancelled() }}
+        run: make -C cpp -k test
+
+      # Sanitizers on Linux only: LeakSanitizer finds leaks there, and not
+      # on macOS.
+      - name: C - build and test with sanitizers
         if: ${{ !cancelled() && runner.os == 'Linux' }}
         run: |
           make -C c clean
           make -C c -k test SANITIZE=1
 
+      - name: C++ - build and test with sanitizers
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        run: |
+          make -C cpp clean
+          make -C cpp -k test SANITIZE=1
+
   windows:
     name: windows-latest (MSYS2)
     runs-on: windows-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     defaults:
       run:
         shell: msys2 {0}
@@ -54,5 +67,9 @@ jobs:
           msystem: MINGW64
           install: make mingw-w64-x86_64-gcc
 
-      - name: Build and test
+      - name: C - build and test
         run: make -C c -k test
+
+      - name: C++ - build and test
+        if: ${{ !cancelled() }}
+        run: make -C cpp -k test

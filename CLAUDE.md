@@ -87,10 +87,14 @@ adt/
 │       ├── tests/test_bst.c
 │       └── build/
 ├── cpp/
-│   ├── Makefile
-│   ├── common/test_harness.hpp
+│   ├── Makefile                  (runs every ADT's Makefile)
+│   ├── common/
+│   │   ├── test_harness.hpp      (shared minimal test macros)
+│   │   ├── platform.mk           (OS, shell, compiler and flags)
+│   │   └── adt.mk                (build rules every ADT includes)
 │   ├── stack/
 │   │   ├── Makefile
+│   │   ├── compile_flags.txt
 │   │   ├── include/stack.hpp
 │   │   ├── src/stack.cpp
 │   │   ├── tests/test_stack.cpp
@@ -128,8 +132,48 @@ public API.
   tests still run. It counts
   passes and failures, prints a summary, and makes the test executable exit
   non-zero if any test failed.
+- C++ has its own `common/test_harness.hpp` with `TEST(name)`, `ASSERT_TRUE`,
+  `ASSERT_FALSE`, `ASSERT_EQ(expected, actual)` (any types with `==`; prints
+  values, vectors and optionals; compares integers of mixed signedness
+  without a warning), `ASSERT_THROWS(expr, type)`, `RUN_TEST` and
+  `TEST_SUMMARY`. An exception that escapes a test (such as the stub's
+  `std::logic_error`) fails that test only.
 - One test executable per ADT (`stack/build/test_stack`).
 - Rust uses the built-in `#[test]` and `cargo test`.
+
+### C++ conventions
+
+Every C++ ADT follows the same pattern (see `cpp/stack/` for the simplest):
+
+- **Templates, defined in the `.cpp`.** The header declares a class
+  template (`adt::Stack<T>`); `src/<adt>.cpp` defines its members and ends
+  with explicit instantiations (`template class Stack<int>;`) for the types
+  the tests use. Another element type needs one more such line.
+- **Pimpl.** The only data member is `std::unique_ptr<Impl> impl_`; `Impl`
+  is defined in the `.cpp`. The stub defines an empty `Impl` that the
+  constructor creates, so construction and destruction work in the stub.
+- **Rule of five.** Deep copy constructor and copy assignment (strong
+  guarantee, self-assignment safe; copy-and-swap suggested); move
+  constructor and move assignment are `noexcept` and `= default` in the
+  `.cpp`, already done in the stub. A moved-from object may only be
+  destroyed or assigned to.
+- **Errors are exceptions.** `std::out_of_range` for an empty container or
+  a bad index, `std::invalid_argument` for a bad argument,
+  `std::bad_alloc` from allocation. Lookups that may miss return `bool`,
+  `std::optional` or a pointer (`nullptr`). Every throwing operation leaves
+  the object unchanged.
+- **Interface style.** Insert operations take `T value` by value (callers
+  move in); traversals take `const std::function<void(const T &)> &`.
+  Ordered ADTs take a `Compare` template parameter (`std::less<T>` by
+  default); `adt::IntOrder` / `adt::IntHash` (a `std::function`) are also
+  instantiated, so tests can use a comparator or hash with state and check
+  that copies keep it.
+- **Stubs throw `std::logic_error("not implemented")`** from every
+  operation. Don't mark a stubbed function `noexcept`: the throw would call
+  `std::terminate` and stop the whole test run. Document "never throws" in
+  the contract comment instead.
+- Each stub's comment suggests a representation and says which standard
+  containers not to wrap (for example `std::stack` for the stack).
 
 ## Makefiles
 
@@ -142,6 +186,8 @@ Windows: MSYS2/MinGW or `make` from a package manager).
 - **Shared rules** (`c/common/adt.mk`): compiles `src/*.c` and
   `tests/test_<adt>.c` into `build/test_<adt>`, with header dependencies
   (`-MMD -MP`). Change build rules here, not in an ADT's Makefile.
+  `cpp/common/adt.mk` and `cpp/common/platform.mk` are the C++ versions
+  (`src/*.cpp`, `CXX`, `CXXFLAGS`); keep the two languages' files in step.
 - **Language Makefile** (`c/Makefile`): runs each ADT's Makefile with
   `$(MAKE) -C <adt> <target>`. Targets: `all`, `test` (every ADT; add `-k`
   to keep going past a failing ADT), `clean`, `help`, and `test-<adt>`,
@@ -172,12 +218,13 @@ Windows: MSYS2/MinGW or `make` from a package manager).
 ## Continuous integration
 
 `.github/workflows/test.yml` runs on every push and pull request:
-`make -C c -k test` on Ubuntu, macOS and Windows (MSYS2 with MinGW GCC),
-plus `make -C c -k test SANITIZE=1` on Ubuntu, where LeakSanitizer also
-catches leaks. CI calls the language Makefile, so a new ADT is tested with
-no change to the workflow. Stubs fail their tests by design, so a red check
-on an unimplemented ADT is expected. When `cpp/` or `rust/` get ADTs, add
-steps for `make -C cpp -k test` and `make -C rust test`.
+`make -C c -k test` and `make -C cpp -k test` on Ubuntu, macOS and Windows
+(MSYS2 with MinGW GCC), plus both again with `SANITIZE=1` on Ubuntu, where
+LeakSanitizer also catches leaks. Each step runs even if an earlier one
+failed. CI calls the language Makefiles, so a new ADT is tested with no
+change to the workflow. Stubs fail their tests by design, so a red check on
+an unimplemented ADT is expected. When `rust/` gets ADTs, add a step for
+`make -C rust test`.
 
 ## Adding a new ADT
 
