@@ -66,6 +66,7 @@ implementation and tests live in separate directories:
 
 ```
 adt/
+├── .github/workflows/test.yml    (CI: runs the tests on every push and PR)
 ├── c/
 │   ├── Makefile                  (runs every ADT's Makefile)
 │   ├── common/
@@ -167,6 +168,16 @@ Windows: MSYS2/MinGW or `make` from a package manager).
   never go into `include/`, `src/` or `tests/`.
 - The Rust `Makefile` only wraps cargo: `cargo build`, `cargo test`,
   `cargo clean`, and `cargo test -p <adt>` for `test-<adt>`.
+
+## Continuous integration
+
+`.github/workflows/test.yml` runs on every push and pull request:
+`make -C c -k test` on Ubuntu, macOS and Windows (MSYS2 with MinGW GCC),
+plus `make -C c -k test SANITIZE=1` on Ubuntu, where LeakSanitizer also
+catches leaks. CI calls the language Makefile, so a new ADT is tested with
+no change to the workflow. Stubs fail their tests by design, so a red check
+on an unimplemented ADT is expected. When `cpp/` or `rust/` get ADTs, add
+steps for `make -C cpp -k test` and `make -C rust test`.
 
 ## Adding a new ADT
 
