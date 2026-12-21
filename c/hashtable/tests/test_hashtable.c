@@ -439,6 +439,46 @@ TEST(test_replacing_does_not_grow_the_table)
     hashtable_destroy(t);
 }
 
+TEST(test_churn_does_not_keep_growing_the_table)
+{
+    /*
+     * Keeps WINDOW entries while N different keys pass through (each step
+     * removes the oldest key and puts a new one). The size never exceeds
+     * WINDOW, so the table needs about WINDOW / 0.75 buckets and should
+     * stay near that. An open-addressing table that counts tombstones but
+     * never clears them would keep doubling here.
+     */
+    enum { N = 10000, WINDOW = 100 };
+    static int k[N], v[N];
+    void *out = NULL;
+    size_t i;
+    HashTable *t = hashtable_create(hash_int, equal_int);
+    ASSERT_NOT_NULL(t);
+    for (i = 0; i < N; i++) {
+        k[i] = (int)i;
+        v[i] = (int)i;
+    }
+    for (i = 0; i < WINDOW; i++) {
+        ASSERT_EQ_INT(HASHTABLE_OK, hashtable_put(t, &k[i], &v[i], NULL));
+    }
+    for (i = WINDOW; i < N; i++) {
+        ASSERT_EQ_INT(HASHTABLE_OK,
+                      hashtable_remove(t, &k[i - WINDOW], NULL, NULL));
+        ASSERT_EQ_INT(HASHTABLE_OK, hashtable_put(t, &k[i], &v[i], NULL));
+        ASSERT_EQ_INT(WINDOW, hashtable_size(t));
+    }
+    for (i = N - WINDOW; i < N; i++) {
+        ASSERT_EQ_INT(HASHTABLE_OK, hashtable_get(t, &k[i], &out));
+        ASSERT_EQ_PTR(&v[i], out);
+    }
+    for (i = 0; i < N - WINDOW; i += 97) {
+        ASSERT_FALSE(hashtable_contains(t, &k[i]));
+    }
+    /* Generous: 16 times what WINDOW entries need. */
+    ASSERT_TRUE(hashtable_bucket_count(t) <= 16 * WINDOW);
+    hashtable_destroy(t);
+}
+
 TEST(test_many_entries)
 {
     enum { N = 10000 };
@@ -703,6 +743,7 @@ int main(void)
     /* growing */
     RUN_TEST(test_load_factor_stays_at_most_three_quarters);
     RUN_TEST(test_replacing_does_not_grow_the_table);
+    RUN_TEST(test_churn_does_not_keep_growing_the_table);
     RUN_TEST(test_many_entries);
     /* clear */
     RUN_TEST(test_clear_empties_table_and_keeps_it_usable);
