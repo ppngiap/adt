@@ -1,0 +1,26 @@
+# Build artifacts. Nothing here is source: `make clean` (or `cargo clean`)
+# removes it and `make` rebuilds it.
+
+# C and C++: each ADT builds into its own build/ directory.
+build/
+
+# Object files, dependency files and executables, in case any are built
+# outside build/ (for example by compiling a file by hand).
+*.o
+*.obj
+*.d
+*.exe
+*.out
+*.a
+*.lib
+*.so
+*.dylib
+*.dll
+*.pdb
+*.ilk
+
+# Debug symbols macOS writes when compiling and linking in one step.
+*.dSYM/
+
+# Rust: cargo builds into target/.
+target/
