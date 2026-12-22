@@ -33,3 +33,6 @@ target/
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# TypeScript: the type checker, installed by `make` or `npm ci`.
+node_modules/

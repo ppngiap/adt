@@ -1,0 +1,16 @@
+{
+  "name": "adt-typescript",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "tsc",
+    "test": "node common/check-node.js && node --disable-warning=ExperimentalWarning --test \"*/tests/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "24.6.2",
+    "typescript": "6.0.3"
+  }
+}

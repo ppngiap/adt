@@ -1,0 +1,24 @@
+{
+  // Used by `make` (tsc) and by editors, to check types. Nothing is compiled:
+  // node runs the .ts files as they are, ignoring the types.
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "es2023",
+    "lib": ["es2023"],
+    "module": "nodenext",
+    "types": ["node"],
+
+    // Only syntax that node can ignore: no enum, namespace or parameter
+    // properties; types are imported with `import type`; imports name the .ts
+    // file.
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true
+  },
+  "include": ["*/src", "*/tests", "common"]
+}

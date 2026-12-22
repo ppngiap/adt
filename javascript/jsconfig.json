@@ -1,0 +1,12 @@
+{
+  // For editors: checks the types that the /** comments */ give.
+  "compilerOptions": {
+    "checkJs": true,
+    "target": "es2023",
+    "lib": ["es2023"],
+    "module": "nodenext",
+    "types": ["node"],
+    "strict": true
+  },
+  "include": ["*/src", "common"]
+}

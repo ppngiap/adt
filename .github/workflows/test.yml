@@ -1,4 +1,4 @@
-# Builds and tests every C, C++, Rust, Go and Python ADT on Linux, macOS and Windows.
+# Builds and tests every ADT, in every language, on Linux, macOS and Windows.
 #
 # Each ADT's test program exits non-zero if any test fails, so a stub that
 # is not implemented yet shows as a failed check. That is expected: the
@@ -61,6 +61,23 @@ jobs:
       - name: Python - test
         if: ${{ !cancelled() }}
         run: make -C python test
+
+      - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
+        with:
+          node-version: lts/*
+
+      - name: TypeScript - check types
+        if: ${{ !cancelled() }}
+        run: make -C typescript all
+
+      - name: TypeScript - test
+        if: ${{ !cancelled() }}
+        run: make -C typescript test
+
+      - name: JavaScript - test
+        if: ${{ !cancelled() }}
+        run: make -C javascript test
 
       # Sanitizers on Linux only: LeakSanitizer finds leaks there, and not
       # on macOS.
@@ -131,3 +148,28 @@ jobs:
         shell: pwsh
         working-directory: python
         run: python run_tests.py
+
+      - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
+        with:
+          node-version: lts/*
+
+      - name: TypeScript - check types
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        working-directory: typescript
+        run: |
+          npm ci
+          npm run check
+
+      - name: TypeScript - test
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        working-directory: typescript
+        run: npm test
+
+      - name: JavaScript - test
+        if: ${{ !cancelled() }}
+        shell: pwsh
+        working-directory: javascript
+        run: npm test
