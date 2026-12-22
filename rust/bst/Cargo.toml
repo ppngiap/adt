@@ -1,0 +1,9 @@
+[package]
+name = "bst"
+description = "The Bst ADT (binary search tree, a sorted set)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

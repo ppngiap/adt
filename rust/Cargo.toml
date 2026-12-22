@@ -1,0 +1,29 @@
+# Cargo workspace: one library crate per ADT. Build and test from here
+# with `make` (which wraps cargo) or with cargo itself:
+#
+#   cargo test                  every ADT
+#   cargo test -p stack         one ADT
+#
+# Add a new ADT's directory to `members`.
+
+[workspace]
+resolver = "3"
+members = [
+    "bst",
+    "dlist",
+    "hashtable",
+    "heap",
+    "pqueue",
+    "queue",
+    "slist",
+    "stack",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Every public item documents its contract.
+[workspace.lints.rust]
+missing_docs = "warn"

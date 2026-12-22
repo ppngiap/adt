@@ -1,0 +1,9 @@
+[package]
+name = "hashtable"
+description = "The HashTable ADT (a map stored by hashing)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

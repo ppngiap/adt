@@ -1,0 +1,9 @@
+[package]
+name = "stack"
+description = "The Stack ADT (last in, first out)"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
