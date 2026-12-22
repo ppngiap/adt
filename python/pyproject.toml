@@ -1,0 +1,31 @@
+# Settings for editors and optional tools; the ADTs have no dependencies and
+# nothing to install. Each ADT keeps its source in its own src/ directory, so
+# a new ADT needs a line in both lists below. (run_tests.py finds the ADTs by
+# itself.)
+
+[tool.pyright]
+pythonVersion = "3.12"
+extraPaths = [
+    "common",
+    "bst/src",
+    "dlist/src",
+    "hashtable/src",
+    "heap/src",
+    "pqueue/src",
+    "queue/src",
+    "slist/src",
+    "stack/src",
+]
+
+[tool.pytest.ini_options]
+pythonpath = [
+    "common",
+    "bst/src",
+    "dlist/src",
+    "hashtable/src",
+    "heap/src",
+    "pqueue/src",
+    "queue/src",
+    "slist/src",
+    "stack/src",
+]

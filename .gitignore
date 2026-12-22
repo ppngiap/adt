@@ -24,3 +24,12 @@ build/
 
 # Rust: cargo builds into target/.
 target/
+
+# Go builds into its own cache; these come from `go test -c` and profiling.
+*.test
+*.prof
+
+# Python: compiled modules and pytest's cache.
+__pycache__/
+*.pyc
+.pytest_cache/
